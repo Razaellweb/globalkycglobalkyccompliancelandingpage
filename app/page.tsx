@@ -1,305 +1,397 @@
 "use client";
-import React from "react";
-import Head from "next/head";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "../components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "../components/ui/avatar";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
 import { Input } from "../components/ui/input";
-import { Card } from "../components/ui/card";
-import { ShieldCheck, Globe2, UserCheck, Plug } from "lucide-react";
+import { FormEvent } from "react";
+import { ShieldCheck, Globe, Layers, Users, FileText, ArrowRight, Sparkle, BadgeCheck } from "lucide-react";
+import clsx from "clsx";
 
-const features = [
-  {
-    icon: <Globe2 className="w-8 h-8 text-emerald-600" aria-hidden="true" />,
-    title: "Worldwide Compliance",
-    description: "Global KYC coverage for fintech, finance, crypto, and high-compliance sectors."
-  },
-  {
-    icon: <UserCheck className="w-8 h-8 text-indigo-700" aria-hidden="true" />,
-    title: "Real-Time Verification",
-    description: "Instant identity & document verification with machine learning accuracy."
-  },
-  {
-    icon: <Plug className="w-8 h-8 text-yellow-500" aria-hidden="true" />,
-    title: "Easy API Integration",
-    description: "Flexible SDKs and APIs for seamless onboarding into your systems."
-  },
-  {
-    icon: <ShieldCheck className="w-8 h-8 text-gray-900 dark:text-gray-100" aria-hidden="true" />,
-    title: "Enterprise-Grade Security",
-    description: "Built for compliance, with SOC2, GDPR, and global data standards."
-  }
+// SEO Meta
+export const metadata = {
+  title: "GlobalKYC | Global KYC Compliance. One Simple Platform.",
+  description: "GlobalKYC streamlines identity verification, document authentication, sanctions screening, and AML checks for worldwide compliance—empowering businesses in financial services, fintech, insurance, crypto exchanges, e-commerce, and telecom to onboard customers with speed and trust.",
+  alternates: { canonical: "https://globalkyc.com/" },
+};
+
+const LOGOS = [
+  "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg",
+  "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
+  "https://upload.wikimedia.org/wikipedia/commons/6/6e/Allianz_logo.svg",
+  "https://upload.wikimedia.org/wikipedia/commons/4/4a/Stripe_Logo.svg",
+  "https://upload.wikimedia.org/wikipedia/commons/0/08/Monzo_logo.png",
+  "https://upload.wikimedia.org/wikipedia/commons/0/02/PayPal_logo.svg",
 ];
 
-const testimonials = [
+const FEATURES = [
   {
-    name: "Miriam A.",
-    company: "WavePay",
-    img: "https://randomuser.me/api/portraits/women/44.jpg",
-    text: "GlobalKYC enables us to onboard international clients with full confidence and world-class compliance standards. Their API just works—fast and reliable!"
+    icon: <ShieldCheck className="text-blue-700 dark:text-blue-400" size={32} aria-hidden />,
+    title: "Global KYC & AML",
+    text: "Comprehensive coverage—ID verification, document checks, and AML/sanctions screening in 200+ countries.",
   },
   {
-    name: "Victor N.",
-    company: "Trustlink Bank",
-    img: "https://randomuser.me/api/portraits/men/36.jpg",
-    text: "We switched to GlobalKYC for the breadth of their coverage and haven’t looked back. The technical support is outstanding."
+    icon: <Layers className="text-teal-700 dark:text-teal-400" size={32} aria-hidden />,
+    title: "Rapid API & Onboarding",
+    text: "Seamlessly onboard users via secure API or dashboards. Flexible integrations and automation.",
   },
   {
-    name: "Jessica T.",
-    company: "NovaFin",
-    img: "https://randomuser.me/api/portraits/women/12.jpg",
-    text: "Integrating GlobalKYC sped up our customer verification flow dramatically and satisfies even the toughest auditors. Highly recommended for fintech scale-ups."
-  }
+    icon: <Globe className="text-yellow-600 dark:text-yellow-200" size={32} aria-hidden />,
+    title: "Enterprise Compliance",
+    text: "PEP lists, sanctions, audit trail, and data residency. Scale globally with peace of mind.",
+  },
+  {
+    icon: <Users className="text-blue-800 dark:text-blue-300" size={32} aria-hidden />,
+    title: "Customizable Workflows",
+    text: "Adapt KYC to your region, industry, and risk profile. Fine-grained controls and analytics.",
+  },
 ];
 
-const faqs = [
+const TESTIMONIALS = [
   {
-    q: "What regions and document types does GlobalKYC support?",
-    a: "GlobalKYC provides verification in 200+ countries and supports a wide range of government-issued documents, including passports, ID cards, and more."
+    name: "Dr. Ana Meier",
+    title: "Chief Compliance Officer, FinBridge",
+    photo: "https://randomuser.me/api/portraits/women/65.jpg",
+    quote:
+      "GlobalKYC let us radically accelerate customer onboarding while meeting ever-changing regulatory requirements. Top-tier support and bulletproof security.",
+    rating: 5,
   },
   {
-    q: "How secure is my data with GlobalKYC?",
-    a: "All data is encrypted at rest and in transit using the latest standards. We are compliant with SOC2, GDPR, and more."
+    name: "Jamal Osei",
+    title: "VP Risk, Mondo Payments",
+    photo: "https://randomuser.me/api/portraits/men/75.jpg",
+    quote:
+      "Moving to GlobalKYC was transformative. Customizable, global coverage with the auditability our partners demand.",
+    rating: 5,
   },
   {
-    q: "Can I try GlobalKYC without a full integration?",
-    a: "Yes, our sandbox lets you test the verification API with no commitment. Book a demo to get started."
+    name: "Léa Dubois",
+    title: "Product Lead, InsurHub",
+    photo: "https://randomuser.me/api/portraits/women/32.jpg",
+    quote:
+      "We serve multiple markets—GlobalKYC gives us consistency, flexibility, and compliance leadership everywhere.",
+    rating: 5,
   },
-  {
-    q: "Is technical support available?",
-    a: "Our expert support engineers are available 24/7 across multiple regions and time zones."
-  }
 ];
 
-const socialProofLogos = [
+const FAQS = [
   {
-    alt: "WavePay",
-    src: "https://dummyimage.com/120x32/0f766e/ffffff&text=WavePay"
+    q: "What industries does GlobalKYC support?",
+    a: "GlobalKYC is built for financial institutions, fintech, insurance, crypto, e-commerce, telecom and any industry with KYC/AML/compliance requirements.",
   },
   {
-    alt: "Trustlink Bank",
-    src: "https://dummyimage.com/120x32/1d4ed8/ffffff&text=Trustlink+Bank"
+    q: "What regions does GlobalKYC cover?",
+    a: "Our platform performs KYC/AML, document, and sanctions checks in 200+ countries and territories across the globe.",
   },
   {
-    alt: "NovaFin",
-    src: "https://dummyimage.com/120x32/facc15/000000&text=NovaFin"
-  }
+    q: "Is GlobalKYC secure and compliant?",
+    a: "Yes—enterprise-grade encryption, SOC 2 compliance, audit trails, and robust data privacy are standard.",
+  },
+  {
+    q: "Can we customize workflows for our business?",
+    a: "Absolutely—create granular rules, risk scoring, custom fields, and handle region-specific needs as required.",
+  },
 ];
 
-function GlobeAnimation() {
-  // SVG-based subtle glowing globe - visually dynamic, matches fintech DNA
-  return (
-    <div aria-hidden="true" className="relative aspect-square w-72 h-72 sm:w-96 sm:h-96 mx-auto animate-spin-slow select-none pointer-events-none">
-      <svg viewBox="0 0 512 512" fill="none" className="w-full h-full">
-        <defs>
-          <radialGradient id="globeGlow" cx="0.5" cy="0.5" r="0.75">
-            <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.7" />
-            <stop offset="70%" stopColor="#0f766e" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#fff" stopOpacity="0.2" />
-          </radialGradient>
-        </defs>
-        <circle cx="256" cy="256" r="200" fill="url(#globeGlow)" />
-        <ellipse cx="256" cy="256" rx="180" ry="60" fill="#fff" fillOpacity=".15" />
-        <ellipse cx="256" cy="256" rx="60" ry="180" fill="#fff" fillOpacity=".12" />
-        <g stroke="#fff" strokeWidth="3" opacity=".5">
-          <ellipse cx="256" cy="256" rx="150" ry="50" />
-          <ellipse cx="256" cy="256" rx="50" ry="150" />
-        </g>
-      </svg>
-      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-300 via-white/10 to-indigo-500 blur-2xl opacity-40"></div>
-    </div>
-  );
+function classNames(...args: any[]) {
+  return clsx(...args);
 }
 
-export default function LandingPage() {
+export default function GlobalKYCLanding() {
+  const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [formData, setFormData] = useState({ name: "", email: "", company: "" });
+  const [formError, setFormError] = useState<string | null>(null);
+
+  function handleFormChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFormError(null);
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    setFormState("loading");
+    // Fake async demo
+    await new Promise(r => setTimeout(r, 1200));
+    if (!formData.name || !formData.email.includes("@") || !formData.company) {
+      setFormState("error");
+      setFormError("Please fill out all fields with a valid email.");
+      setTimeout(() => setFormState("idle"), 2000);
+      return;
+    }
+    setFormState("success");
+    setTimeout(() => setFormState("idle"), 2000);
+  }
+
   return (
-    <main className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans">
-      <Head>
-        <title>GlobalKYC | Global Identity Verification, Seamless Compliance</title>
-        <meta name="description" content="Comprehensive KYC, AML, and sanctions screening for financial, fintech, and high-compliance industries. Fast, accurate, and secure — anywhere in the world." />
-        <meta property="og:title" content="GlobalKYC | Global Identity Verification, Seamless Compliance" />
-        <meta property="og:description" content="Comprehensive KYC, AML, and sanctions screening for financial, fintech, and high-compliance industries. Fast, accurate, and secure — anywhere in the world." />
-        <meta property="og:type" content="website" />
-      </Head>
-      {/* Navbar */}
-      <header className="sticky top-0 z-30 w-full bg-white/80 dark:bg-gray-950/70 border-b border-gray-100 dark:border-gray-800 backdrop-blur flex items-center justify-between px-6 md:px-16 lg:px-24 h-20">
-        <Link href="/" aria-label="GlobalKYC homepage" className="flex items-center gap-2 group">
-          <span className="text-3xl font-bold text-emerald-600 group-hover:scale-105 transition-transform select-none">G</span>
-          <span className="hidden sm:inline text-lg font-bold tracking-tight text-gray-900 dark:text-gray-100 group-hover:text-emerald-500 transition-colors">GlobalKYC</span>
-        </Link>
-        <nav className="flex items-center gap-2 sm:gap-4">
-          <Link href="#features" className="px-4 py-2 rounded text-gray-700 hover:text-emerald-700 dark:text-gray-100 dark:hover:text-emerald-400 font-medium transition-colors">Features</Link>
-          <Link href="#demo" className="px-4 py-2 rounded text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950 font-semibold transition-colors">Get a Demo</Link>
-          <Button size="sm" className="ml-2 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 transition-all duration-150 shadow-md focus:ring-2 focus:ring-emerald-400" asChild>
-            <Link href="/sign-in" aria-label="Sign In">Sign In</Link>
-          </Button>
-          <Button size="sm" className="font-semibold px-6 py-2 bg-white border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-700 hover:text-white dark:bg-gray-950 dark:text-emerald-400 dark:hover:bg-emerald-600 dark:hover:text-white transition-all duration-150" asChild>
-            <Link href="/sign-up" aria-label="Sign Up">Sign Up</Link>
-          </Button>
+    <main className="bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-50 relative">
+      {/* NAVBAR */}
+      <header className="sticky top-0 z-30 backdrop-blur bg-white/70 dark:bg-neutral-950/70 border-b border-neutral-200 dark:border-neutral-800">
+        <nav className="max-w-7xl mx-auto flex items-center justify-between px-4 py-4 md:py-6" aria-label="Main">
+          <Link href="/" className="flex items-center gap-2" aria-label="GlobalKYC Home">
+            <span className="bg-blue-700 dark:bg-blue-500 inline-flex items-center justify-center rounded-lg w-9 h-9 md:w-10 md:h-10">
+              <ShieldCheck className="text-white" size={26} aria-hidden />
+            </span>
+            <span className="text-xl md:text-2xl font-black tracking-tight ml-2 select-none">GlobalKYC</span>
+          </Link>
+          <div className="flex items-center gap-4 md:gap-6">
+            <Link href="/signin" className="text-sm font-medium text-neutral-700 dark:text-neutral-200 hover:text-blue-700 dark:hover:text-blue-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+              Sign In
+            </Link>
+            <Button size="lg" asChild className="px-6 py-2 text-base font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white shadow-lg transition-all focus-visible:ring-2 focus-visible:ring-blue-400">
+              <Link href="/signup">Sign Up</Link>
+            </Button>
+          </div>
         </nav>
       </header>
-      {/* HERO Section */}
-      <section className="relative pt-16 pb-24 sm:pt-24 md:pt-28 bg-gradient-to-tr from-white via-emerald-50 to-indigo-50 dark:from-gray-950 dark:via-emerald-950 dark:to-indigo-950 overflow-x-clip">
-        <div className="absolute -top-16 left-1/2 -translate-x-1/2 bg-emerald-500/10 w-[60vw] h-[30vw] blur-3xl rounded-full z-0"></div>
-        <div className="relative z-10 flex flex-col items-center gap-8 px-4 md:px-0">
-          <div className="w-full max-w-2xl text-center space-y-6">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight tracking-tight bg-gradient-to-br from-indigo-700 via-emerald-600 to-facc15 text-transparent bg-clip-text">Global Identity Verification,<br />Seamless Compliance</h1>
-            <p className="text-lg sm:text-xl font-medium text-gray-700 dark:text-gray-200/90">Comprehensive KYC, AML, and sanctions screening for financial, fintech, and high-compliance industries. Fast, accurate, and secure — anywhere in the world.</p>
-          </div>
-          <div className="w-full flex flex-col md:flex-row items-center justify-center md:gap-10 gap-8 mt-2">
-            <Button size="lg" asChild className="bg-emerald-600 hover:bg-emerald-700 px-8 py-4 text-lg text-white font-bold shadow-xl transition-all duration-150 focus:ring-2 focus:ring-emerald-400 rounded-xl">
-              <Link href="#demo">Get a Demo</Link>
+
+      {/* HERO SECTION */}
+      <section className="relative overflow-hidden">
+        <section className="w-full max-w-7xl mx-auto pt-16 sm:pt-20 px-4 sm:px-6 md:px-8 lg:px-12 flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          {/* HERO Content */}
+          <div className="flex-1 flex flex-col gap-6 md:gap-8 items-start">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-blue-900 dark:text-blue-200 leading-tight inline-flex flex-col animate-fade-in-up">
+              Global KYC Compliance<br className="hidden md:block" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-teal-600 to-yellow-500 dark:from-blue-400 dark:via-teal-200 dark:to-yellow-300">
+                One Simple Platform.
+              </span>
+            </h1>
+            <p className="text-lg sm:text-xl md:text-2xl font-medium text-neutral-700 dark:text-neutral-200 max-w-xl animate-fade-in-up delay-100" style={{animationDelay: '80ms'}}>
+              GlobalKYC streamlines identity verification and compliance for financial services, crypto, and regulated industries—onboard customers quickly, comply worldwide.
+            </p>
+            <Button
+              size="lg"
+              className="rounded-lg px-8 py-3 shadow-xl font-semibold text-lg transition-all bg-gradient-to-r from-blue-700 via-teal-700 to-yellow-400 hover:from-blue-800 hover:via-teal-800 hover:to-yellow-500 text-white focus-visible:ring-4 focus-visible:ring-blue-400 animate-fade-in-up delay-200"
+              asChild
+              aria-label="Request a demo"
+            >
+              <Link href="#request-demo">Request a Demo</Link>
             </Button>
-            <Link href="#features" className="text-indigo-700 dark:text-indigo-300 text-lg font-semibold underline underline-offset-4 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Explore Features</Link>
-          </div>
-          <div className="hidden md:block pt-6"><GlobeAnimation /></div>
-        </div>
-      </section>
-      {/* Social Proof & Logos */}
-      <section className="w-full bg-white dark:bg-gray-950 py-6 md:py-10 px-4 text-center border-b border-gray-100 dark:border-gray-900">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-16">
-          <span className="text-base font-semibold text-gray-500 dark:text-gray-400">Trusted by leading fintech innovators</span>
-          <div className="flex items-center gap-8 justify-center">
-            {socialProofLogos.map(({ alt, src }) => (
-              <img key={alt} alt={alt+" logo"} src={src} className="h-8 grayscale opacity-90 hover:opacity-100 hover:grayscale-0 transition-all duration-200" />
-            ))}
-          </div>
-        </div>
-      </section>
-      {/* Features */}
-      <section id="features" className="relative py-24 md:py-32 px-4 max-w-7xl mx-auto">
-        <div className="absolute -top-24 right-1/3 w-72 h-72 rounded-full blur-3xl bg-indigo-500/10 z-0"></div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 relative z-10">
-          {features.map((f, i) => (
-            <Card key={i} className="flex flex-col items-center gap-4 p-8 rounded-lg border-0 shadow-md hover:shadow-xl transition-all duration-150 bg-white dark:bg-gray-900/80">
-              <div className="mb-2">{f.icon}</div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-1 text-center">{f.title}</h3>
-              <p className="text-base text-gray-600 dark:text-gray-300 text-center">{f.description}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-      {/* How It Works */}
-      <section className="py-16 md:py-24 bg-gradient-to-tr from-indigo-50 to-emerald-50 dark:from-indigo-950 dark:to-emerald-950 px-4" id="how-it-works">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-10 items-center">
-          <div className="md:col-span-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold mb-6 tracking-tight">How It Works</h2>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-4">
-                <ShieldCheck className="w-7 h-7 text-emerald-600 mt-1" />
-                <span>
-                  <strong className="text-gray-900 dark:text-gray-100">Step 1: Connect</strong><br/>
-                  Seamlessly integrate GlobalKYC via API or dashboard uploads.
-                </span>
-              </li>
-              <li className="flex items-start gap-4">
-                <UserCheck className="w-7 h-7 text-indigo-700 mt-1" />
-                <span>
-                  <strong className="text-gray-900 dark:text-gray-100">Step 2: Verify</strong><br/>
-                  Real-time ID and document verification using global data partners.
-                </span>
-              </li>
-              <li className="flex items-start gap-4">
-                <Globe2 className="w-7 h-7 text-yellow-500 mt-1" />
-                <span>
-                  <strong className="text-gray-900 dark:text-gray-100">Step 3: Approve</strong><br/>
-                  Pass/Fail decisions, audit trails, and instant compliance logs.
-                </span>
-              </li>
-            </ul>
-          </div>
-          <div className="md:col-span-1 mt-10 md:mt-0">
-            <div className="relative overflow-visible flex items-center justify-center md:justify-end">
-              <div className="group rounded-xl shadow-2xl bg-white dark:bg-gray-900 p-8 border border-gray-200 dark:border-gray-800 w-80">
-                <span className="absolute -top-8 -right-10 md:static block animate-pulse select-none">
-                  <GlobeAnimation />
-                </span>
-                <h4 className="text-lg font-bold mb-3">Fast Integration</h4>
-                <p className="text-gray-700 dark:text-gray-300 mb-2">SDKs for all major stacks. Go live same day.</p>
-                <Button size="sm" className="w-full bg-indigo-700 hover:bg-indigo-900 dark:bg-indigo-500 dark:hover:bg-indigo-600 py-3 text-lg font-bold mt-3">Read API Docs</Button>
+            <div className="flex gap-4 items-center mt-6 animate-fade-in-up delay-300">
+              <span className="inline-flex items-center text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase">
+                <BadgeCheck className="mr-2 h-4 w-4" aria-hidden /> Trusted by leading fintechs
+              </span>
+              <div className="flex gap-3 items-center">
+                {/* Social Proof Logos */}
+                {LOGOS.slice(0,3).map((src, i) => (
+                  <img key={i} src={src} alt="Trusted partner logo" className="h-5 md:h-6 opacity-80 grayscale hover:grayscale-0 transition" />
+                ))}
+                <span className="ml-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">and more</span>
               </div>
             </div>
           </div>
+
+          {/* HERO VISUAL */}
+          <div className="flex-1 flex items-center justify-center w-full md:w-auto animate-fade-in-left delay-200">
+            <div className="relative w-full max-w-[420px] rounded-2xl bg-gradient-to-br from-blue-700/20 via-teal-500/10 to-yellow-200/10 dark:from-blue-900/30 dark:to-blue-500/10 shadow-xl p-6">
+              {/* Simulated Dashboard Screenshot */}
+              <div className="bg-white dark:bg-neutral-900 rounded-xl p-5 shadow-lg border border-blue-100 dark:border-neutral-800 flex flex-col gap-3">
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="text-blue-700 dark:text-blue-300" aria-hidden />
+                  <span className="font-bold text-blue-900 dark:text-blue-100 text-sm">Global Verification</span>
+                </span>
+                <div className="flex flex-row gap-3 items-center">
+                  <div className="h-10 w-10">
+                    <Avatar>
+                      <AvatarImage src="https://randomuser.me/api/portraits/men/33.jpg" alt="User 1 Avatar" />
+                      <AvatarFallback>JD</AvatarFallback>
+                    </Avatar>
+                  </div>
+                  <div>
+                    <div className="font-semibold text-base">John Doe</div>
+                    <div className="text-xs text-neutral-400">Verified • 🇨🇦 CA</div>
+                  </div>
+                  <span className="ml-auto inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 font-semibold">
+                    <Sparkle className="w-5 h-5" aria-hidden /> Onboarded
+                  </span>
+                </div>
+                <div className="flex flex-row items-center gap-2">
+                  <FileText className="text-yellow-600 dark:text-yellow-200 w-4 h-4" aria-hidden />
+                  <span className="text-xs text-neutral-700 dark:text-neutral-200">Passport Verified • Sanctions: Clear</span>
+                </div>
+                <div className="h-2 w-full bg-blue-100 dark:bg-neutral-800 rounded-full mt-1">
+                  <div className="h-2 rounded-full bg-gradient-to-r from-blue-700 via-teal-500 to-yellow-400 dark:from-blue-400 dark:via-teal-400 dark:to-yellow-200 animate-slide-right" style={{width: '85%'}} />
+                </div>
+                <div className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
+                  Monitoring • Cross-border checks<br />
+                  <span className="text-blue-700 dark:text-blue-300 font-bold">SOC2 & GDPR compliant</span>
+                </div>
+              </div>
+              {/* GLOBE/CONNECTIONS MOTIF (Subtle, Design Only) */}
+              <span className="absolute -bottom-10 -left-6 w-32 h-32 md:w-40 md:h-40 pointer-events-none select-none opacity-50">
+                <Globe className="w-full h-full text-blue-100 dark:text-blue-800" aria-hidden />
+              </span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      {/* SOCIAL PROOF LOGOS */}
+      <section className="w-full bg-gradient-to-r from-blue-700/5 to-yellow-400/10 py-3 sm:py-4">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-6 overflow-x-auto scrollbar-hide">
+          {LOGOS.map((src, i) => (
+            <img key={i} src={src} alt="Trusted company logo" className="h-7 sm:h-9 object-contain opacity-60 hover:opacity-100 grayscale hover:grayscale-0 transition duration-300" />
+          ))}
         </div>
       </section>
-      {/* Testimonials & Reviews */}
-      <section className="py-20 px-4 bg-white dark:bg-gray-950" id="testimonials">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-center mb-12">Why Fintech Innovators Choose GlobalKYC</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
-            {testimonials.map(t => (
-              <Card key={t.name} className="p-8 flex flex-col items-center gap-4 shadow-lg rounded-xl bg-gradient-to-tl from-emerald-50 via-white to-indigo-100 dark:from-gray-900 dark:via-gray-950 dark:to-indigo-950">
-                <Avatar className="w-16 h-16 mb-2">
-                  <AvatarImage src={t.img} alt={`Photo of ${t.name}`} />
-                  <AvatarFallback>{t.name.slice(0,2)}</AvatarFallback>
-                </Avatar>
-                <blockquote className="text-gray-800 dark:text-gray-200 italic text-center">“{t.text}”</blockquote>
-                <span className="mt-3 font-semibold text-emerald-700 dark:text-emerald-400">{t.name}</span>
-                <span className="font-medium text-sm text-gray-600 dark:text-gray-400">{t.company}</span>
-              </Card>
+
+      {/* FEATURES SECTION */}
+      <section className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-blue-900 dark:text-blue-200 mb-10 text-center">
+          Why Teams Choose <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-700 to-yellow-400 dark:from-blue-400 dark:to-yellow-200">GlobalKYC</span>
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          {FEATURES.map((feature, i) => (
+            <div key={i} className="rounded-2xl bg-white dark:bg-neutral-900 border border-blue-100 dark:border-neutral-800 shadow-md flex flex-col items-start p-6 gap-3 transition hover:-translate-y-1 hover:shadow-lg focus-within:shadow-lg" tabIndex={0} aria-label={feature.title}>
+              <div>{feature.icon}</div>
+              <div className="font-semibold text-lg text-neutral-900 dark:text-blue-100">{feature.title}</div>
+              <div className="text-base text-neutral-600 dark:text-neutral-300">{feature.text}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="bg-gradient-to-b from-white to-blue-50 dark:from-neutral-950 dark:to-blue-900/10 py-16 px-4 md:px-0">
+        <div className="max-w-5xl mx-auto">
+          <h3 className="text-xl md:text-2xl font-black text-blue-900 dark:text-blue-200 text-center mb-10">What top compliance leaders say</h3>
+          <div className="flex flex-col md:flex-row gap-8 justify-center">
+            {TESTIMONIALS.map((t, i) => (
+              <div
+                key={i}
+                className="bg-white dark:bg-neutral-900 border border-blue-50 dark:border-neutral-900 rounded-xl shadow-md px-7 py-6 flex-1 flex flex-col gap-4 items-start animate-fade-in-up"
+                tabIndex={0}
+                aria-label={`Testimonial by ${t.name}`}
+              >
+                <div className="flex gap-3 items-center">
+                  <Avatar>
+                    <AvatarImage src={t.photo} alt={`Avatar of ${t.name}`} />
+                    <AvatarFallback>{t.name.split(" ").map(w => w[0]).join("")}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <div className="font-semibold text-blue-900 dark:text-blue-100">{t.name}</div>
+                    <div className="text-xs text-neutral-500 dark:text-neutral-400">{t.title}</div>
+                  </div>
+                </div>
+                <p className="text-neutral-800 dark:text-neutral-100 text-base italic">“{t.quote}”</p>
+                <div className="flex gap-1" aria-label="5 star rating">
+                  {[...Array(t.rating)].map((_, j) => (
+                    <Sparkle key={j} className="w-4 h-4 text-yellow-400" aria-hidden />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
-      {/* Demo Request CTA / Contact */}
-      <section id="demo" className="relative py-24 px-4 bg-gradient-to-tr from-emerald-50 to-indigo-50 dark:from-emerald-900 dark:to-indigo-900 border-y border-gray-100 dark:border-gray-800 flex items-center justify-center">
-        <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 bg-indigo-500/10 w-96 h-36 blur-2xl rounded-full z-0"></div>
-        <div className="relative z-10 w-full max-w-xl bg-white dark:bg-gray-950 shadow-xl rounded-xl p-10 border border-gray-200 dark:border-gray-800 flex flex-col items-center">
-          <h2 className="text-2xl md:text-3xl font-bold mb-3 text-center">Request Your Live Demo</h2>
-          <form className="w-full flex flex-col gap-5 mt-6" action="/demo-request" method="POST" aria-label="Demo request form">
-            <div>
-              <label htmlFor="name" className="block mb-1 font-medium text-gray-800 dark:text-gray-200">Full Name</label>
-              <Input id="name" name="name" required minLength={2} type="text" autoComplete="name" placeholder="Your Name" className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800" />
+
+      {/* FAQ SECTION */}
+      <section className="max-w-4xl mx-auto py-16 px-4 md:px-0" id="faq">
+        <h4 className="text-xl md:text-2xl font-black text-blue-900 dark:text-blue-200 text-center mb-10">Frequently Asked Questions</h4>
+        <Accordion type="single" collapsible>
+          {FAQS.map((faq, i) => (
+            <AccordionItem key={i} value={`item-${i}`}>
+              <AccordionTrigger className="text-base font-semibold text-blue-900 dark:text-blue-100">{faq.q}</AccordionTrigger>
+              <AccordionContent className="text-neutral-700 dark:text-neutral-200">{faq.a}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </section>
+
+      {/* CALL TO ACTION: REQUEST DEMO FORM */}
+      <section className="max-w-2xl mx-auto py-16 px-4" id="request-demo">
+        <div className="rounded-2xl bg-gradient-to-br from-blue-50 to-yellow-100 dark:from-blue-900/60 dark:to-yellow-900/10 shadow-xl border border-blue-100 dark:border-neutral-800 p-8 md:p-12">
+          <h5 className="text-2xl md:text-3xl font-black text-blue-900 dark:text-blue-200 mb-3">Request a Personalized Demo</h5>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-label="Request Demo Form">
+            <div className="flex flex-col md:flex-row gap-3">
+              <Input
+                name="name"
+                placeholder="Full Name"
+                autoComplete="name"
+                required
+                aria-label="Full Name"
+                value={formData.name}
+                onChange={handleFormChange}
+                disabled={formState === "loading" || formState === "success"}
+                className="bg-white dark:bg-neutral-950 border-blue-200 dark:border-blue-700"
+              />
+              <Input
+                name="email"
+                type="email"
+                placeholder="Work Email"
+                autoComplete="email"
+                required
+                aria-label="Work Email"
+                value={formData.email}
+                onChange={handleFormChange}
+                disabled={formState === "loading" || formState === "success"}
+                className="bg-white dark:bg-neutral-950 border-blue-200 dark:border-blue-700"
+              />
             </div>
-            <div>
-              <label htmlFor="email" className="block mb-1 font-medium text-gray-800 dark:text-gray-200">Email</label>
-              <Input id="email" name="email" required type="email" autoComplete="email" placeholder="Email Address" className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800" />
-            </div>
-            <div>
-              <label htmlFor="company" className="block mb-1 font-medium text-gray-800 dark:text-gray-200">Organization</label>
-              <Input id="company" name="company" required type="text" autoComplete="organization" placeholder="Company name" className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800" />
-            </div>
-            <Button type="submit" size="lg" className="mt-2 w-full bg-emerald-600 hover:bg-emerald-700 text-xl py-3 font-bold transition-all duration-150 shadow-md">Get a Demo</Button>
+            <Input
+              name="company"
+              placeholder="Company Name"
+              autoComplete="organization"
+              required
+              aria-label="Company Name"
+              value={formData.company}
+              onChange={handleFormChange}
+              disabled={formState === "loading" || formState === "success"}
+              className="bg-white dark:bg-neutral-950 border-blue-200 dark:border-blue-700"
+            />
+            <Button
+              size="lg"
+              className="rounded-lg px-8 py-3 text-lg font-semibold bg-blue-700 hover:bg-blue-800 shadow-lg transition-all focus-visible:ring-4 focus-visible:ring-blue-400 mt-4"
+              type="submit"
+              aria-disabled={formState === "loading" || formState === "success"}
+              disabled={formState === "loading" || formState === "success"}
+            >
+              {formState === "loading" ? "Submitting..." : formState === "success" ? "Requested!" : "Request Demo"}
+              <ArrowRight className="ml-2 h-5 w-5" aria-hidden />
+            </Button>
+            {formError && <div className="text-red-600 font-medium text-sm mt-1" aria-live="polite">{formError}</div>}
+            {formState === "success" && (
+              <div className="text-teal-700 dark:text-teal-300 font-semibold text-sm mt-2" aria-live="polite">
+                Demo request received! Our team will reach out soon.
+              </div>
+            )}
           </form>
         </div>
       </section>
-      {/* FAQ */}
-      <section className="py-16 px-4 bg-white dark:bg-gray-950">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-8 text-center">Frequently Asked Questions</h2>
-          <Accordion type="single" collapsible>
-            {faqs.map((f, i) => (
-              <AccordionItem value={`faq${i}`} key={f.q}>
-                <AccordionTrigger className="text-lg font-medium text-gray-900 dark:text-gray-100">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-gray-700 dark:text-gray-300 text-base pb-4">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
-      {/* Footer */}
-      <footer className="mt-8 py-10 px-4 md:px-0 bg-gradient-to-r from-emerald-100/80 to-indigo-50 dark:from-emerald-950/80 dark:to-indigo-950 shadow-sm border-t border-gray-200 dark:border-gray-800">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl font-bold text-emerald-600">G</span>
-            <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">GlobalKYC</span>
-          </div>
-          <nav className="flex items-center gap-6 text-sm text-gray-700 dark:text-gray-300">
-            <Link href="#features">Features</Link>
-            <Link href="#testimonials">Testimonials</Link>
-            <Link href="#demo">Get a Demo</Link>
-            <Link href="#faq">FAQ</Link>
+
+      {/* FOOTER */}
+      <footer className="w-full border-t border-blue-100 dark:border-blue-900 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 py-6 mt-5">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-5">
+          <span className="text-sm font-semibold">© {new Date().getFullYear()} GlobalKYC. All rights reserved.</span>
+          <nav className="flex gap-5 text-sm">
+            <Link href="#faq" className="hover:text-blue-700">FAQ</Link>
+            <Link href="#request-demo" className="hover:text-blue-700">Request Demo</Link>
+            <Link href="/privacy" className="hover:text-blue-700">Privacy</Link>
           </nav>
-          <span className="text-xs text-gray-500 dark:text-gray-400">© {new Date().getFullYear()} GlobalKYC. All rights reserved.</span>
         </div>
       </footer>
+
+      {/* Animations (using tailwindcss/animate.css or custom keyframes) */}
+      <style jsx global>{`
+        @keyframes fade-in-up {
+          0% { opacity: 0; transform: translateY(32px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 0.7s cubic-bezier(.32,1.56,.61,1) both; }
+        @keyframes fade-in-left {
+          0% { opacity: 0; transform: translateX(30px); }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+        .animate-fade-in-left { animation: fade-in-left 0.8s cubic-bezier(.32,1.56,.61,1) both; }
+        @keyframes slide-right {
+          0% { width: 0; }
+          100% { width: 85%; }
+        }
+        .animate-slide-right { animation: slide-right 1s 0.3s cubic-bezier(.32,1.56,.61,1) both; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+      `}</style>
     </main>
   );
 }
-
-// Tailwind keyframe for ultra-smooth globe spin-without-dizziness
-// Add in tailwind.config.js:
-// extend: {
-//   animation: { 'spin-slow': 'spin 19s linear infinite' },
-// }
